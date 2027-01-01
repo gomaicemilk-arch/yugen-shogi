@@ -1,0 +1,66 @@
+:root {
+  /* === 1. 漆黒系（呂色漆・空間ベース） === */
+  --bg-void: #090807;
+  --bg-urushi-base: #12100E;
+  --bg-urushi-panel: #191512;
+  --bg-urushi-elevated: #221C18;
+  --bg-urushi-hover: #2C241E;
+  --bg-urushi-glass: rgba(18, 14, 11, 0.88);
+  --urushi-sheen: linear-gradient(
+    155deg,
+    rgba(255, 244, 214, 0.065) 0%,
+    rgba(255, 244, 214, 0.0) 36%,
+    rgba(0, 0, 0, 0.34) 100%
+  );
+
+  /* === 2. 本榧・薩摩黄楊系（盤面・駒） === */
+  --kaya-light: #E8C27A;
+  --kaya-mid: #D6A554;
+  --kaya-deep: #B58134;
+  --kaya-grain: rgba(105, 60, 18, 0.22);
+  --kaya-skirt: #7B5220;
+  --tsuge-light: #F5E1B8;
+  --tsuge-mid: #E3C387;
+  --tsuge-bevel: #A87F43;
+  --sumi-ink: #19130F;
+  --piece-promoted-ink: #AF2118;
+
+  /* === 3. 金箔・蒔絵系（本金アクセント） === */
+  --gold-bright: #F4D98C;
+  --gold-primary: #C9A24B;
+  --gold-antique: #8F6E2C;
+  --gold-hairline: rgba(201, 162, 75, 0.26);
+  --gold-glow: rgba(244, 217, 140, 0.34);
+
+  /* === 4. 朱漆・深紅系（重要通知・王手・落款） === */
+  --shu-bright: #D63A2F;
+  --shu-primary: #A8241C;
+  --shu-deep: #5C120E;
+  --shu-glow: rgba(214, 58, 47, 0.34);
+
+  /* === 5. 和紙・テキスト系（生成り） === */
+  --washi-pure: #F3ECE0;
+  --washi-soft: #D5CBB8;
+  --washi-muted: #968B79;
+  --washi-dim: #5E564A;
+
+  /* === 6. 機能・セマンティック === */
+  --eval-sente: linear-gradient(180deg, #F4E8CE 0%, #D9B768 100%);
+  --eval-gote: linear-gradient(180deg, #25201C 0%, #100D0B 100%);
+  --indigo-analysis: #4A648C;
+  --status-active: #D9B768;
+
+  /* === 7. タイポグラフィ === */
+  --font-display: "HGSeikaishotaiPRO", "Yu Mincho", "游明朝", "BIZ UDPMincho", "Hiragino Mincho ProN", "MS PMincho", serif;
+  --font-calligraphy: "HGSGyoshotai", "Yu Mincho", "游明朝", "BIZ UDPMincho", "MS PMincho", serif;
+  --font-ui: "Yu Gothic UI", "BIZ UDPGothic", "Meiryo", "Hiragino Sans", sans-serif;
+  --font-mono: "Cascadia Mono", "Consolas", "BIZ UDGothic", monospace;
+
+  /* === 8. 空間・角丸・影 === */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --shadow-panel: 0 12px 32px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 244, 214, 0.06);
+  --shadow-board: 0 24px 56px rgba(0, 0, 0, 0.78), 0 6px 14px rgba(0, 0, 0, 0.55);
+  --ease-yugen: cubic-bezier(0.22, 1, 0.36, 1);
+}

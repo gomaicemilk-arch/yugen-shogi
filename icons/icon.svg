@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="45%" cy="38%" r="65%">
+      <stop offset="0%" stop-color="#2B211A"/>
+      <stop offset="65%" stop-color="#15100D"/>
+      <stop offset="100%" stop-color="#0A0807"/>
+    </radialGradient>
+    <linearGradient id="koma" x1="15%" y1="10%" x2="85%" y2="95%">
+      <stop offset="0%" stop-color="#FAF0D1"/>
+      <stop offset="55%" stop-color="#E8C67D"/>
+      <stop offset="100%" stop-color="#C99A48"/>
+    </linearGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7E39C"/>
+      <stop offset="50%" stop-color="#C9A24B"/>
+      <stop offset="100%" stop-color="#8A6421"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="108" fill="url(#bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="88" fill="none" stroke="url(#gold)" stroke-width="6" opacity="0.65"/>
+  <!-- Shogi Piece Silhouette -->
+  <path d="M256 76 L364 134 L396 420 L116 420 L148 134 Z" fill="#6E4718" transform="translate(0,14)" opacity="0.85"/>
+  <path d="M256 72 L364 130 L396 416 L116 416 L148 130 Z" fill="url(#koma)" stroke="#7D521B" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Bold Calligraphy '幽' -->
+  <text x="256" y="308" text-anchor="middle" font-family="'Yu Mincho','Hiragino Mincho ProN','MS PMincho',serif" font-size="188" font-weight="900" fill="#140F0B">幽</text>
+  <!-- Vermilion Hanko Seal -->
+  <rect x="330" y="346" width="52" height="52" rx="10" fill="#B22219" stroke="#F4D98C" stroke-width="3"/>
+  <text x="356" y="382" text-anchor="middle" font-family="'Yu Mincho',serif" font-size="28" font-weight="700" fill="#F8F0E0">将</text>
+</svg>
