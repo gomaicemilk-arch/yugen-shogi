@@ -5,7 +5,7 @@
  * Caches all UI assets + built-in original JS Shogi AI Worker so smartphone users
  * can play & run post-game AI reviews completely offline (e.g. while traveling!).
  */
-const CACHE_NAME = 'neonshogi-yugen-v5';
+const CACHE_NAME = 'neonshogi-yugen-v6';
 const PRECACHE_URLS = [
   './',
   './index.html',
@@ -14,21 +14,21 @@ const PRECACHE_URLS = [
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
-  './css/tokens.css',
-  './css/layout.css',
-  './css/components.css',
-  './js/shogiRules.js',
-  './js/audio/shogiAudio.js',
-  './js/audio/shogiVoice.js',
-  './js/audio/shogiBgm.js',
-  './js/renderer/boardCanvas.js',
-  './js/renderer/pieceAtlas.js',
-  './js/renderer/aiOverlay.js',
-  './js/renderer/vfxCutin.js',
-  './js/ui/evalGraph.js',
-  './js/net/engineClient.js',
+  './css/tokens.css?v=6',
+  './css/layout.css?v=6',
+  './css/components.css?v=6',
+  './js/shogiRules.js?v=6',
+  './js/audio/shogiAudio.js?v=6',
+  './js/audio/shogiVoice.js?v=6',
+  './js/audio/shogiBgm.js?v=6',
+  './js/renderer/boardCanvas.js?v=6',
+  './js/renderer/pieceAtlas.js?v=6',
+  './js/renderer/aiOverlay.js?v=6',
+  './js/renderer/vfxCutin.js?v=6',
+  './js/ui/evalGraph.js?v=6',
+  './js/net/engineClient.js?v=6',
   './js/ai/localAiWorker.js',
-  './js/main.js'
+  './js/main.js?v=6'
 ];
 
 self.addEventListener('install', (event) => {
