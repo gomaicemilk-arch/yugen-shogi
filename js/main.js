@@ -341,18 +341,26 @@
     stopAllEngines();
     app.gameOver = true;
     app.aiLoopRunning = false;
-    const winner = loserColor === 'b' ? '後手 (☖)' : '先手 (☗)';
+    const winnerColor = loserColor === 'b' ? 'w' : 'b';
+    const winner = winnerColor === 'b' ? '先手 (☗)' : '後手 (☖)';
     const loser = loserColor === 'b' ? '先手' : '後手';
     app.gameResultText = `${loser}時間切れ — ${winner}の勝ち`;
     el.gameStatePill.textContent = app.gameResultText;
     VfxCutin.showCutin('時間切', '終局', true, 1300);
-    ShogiAudio.playEndgameBell();
+    if (app.mode === 'human_ai') {
+      if (winnerColor === app.humanSide) { ShogiAudio.playVictory(); ShogiVoice.speakEvent('win'); }
+      else { ShogiAudio.playDefeat(); ShogiVoice.speakEvent('timeout'); }
+    } else {
+      ShogiAudio.playEndgameBell();
+      ShogiVoice.speakEvent('timeout');
+    }
     showGameOverBanner(app.gameResultText);
     showToast(app.gameResultText);
     renderPlayerCards();
   }
 
   function updateClockDisplay() {
+    if (app.states.length === 0) return;
     const now = Date.now();
     const topColor = app.flipped ? 'b' : 'w';
     const botColor = app.flipped ? 'w' : 'b';
@@ -367,12 +375,15 @@
     el.byoyomiBottom.textContent = sBot.subText;
     el.cardBottom.classList.toggle('urgent', sBot.urgent);
 
-    // Subtle wooden tick in final 5 seconds for human player
+    // Crisp wooden tick + voice countdown in final 5 seconds for human player
     for (const [col, snap] of [[topColor, sTop], [botColor, sBot]]) {
       const isHumanTurn = app.mode === 'human_ai' && col === app.humanSide;
       if (snap.warnSec > 0 && app.lastTickSec[col] !== snap.warnSec) {
         app.lastTickSec[col] = snap.warnSec;
-        if (isHumanTurn) ShogiAudio.playTick(snap.warnSec <= 3);
+        if (isHumanTurn) {
+          ShogiAudio.playTick(snap.warnSec <= 3);
+          ShogiVoice.speakCountdown(snap.warnSec);
+        }
       } else if (snap.warnSec < 0) {
         app.lastTickSec[col] = -1;
       }
@@ -398,16 +409,18 @@
   // === Layout & Responsive Board Sizing ===
   function resizeAll() {
     if (!el.centerStage) return;
-    const isMobile = window.innerWidth <= 860;
+    const vw = Math.min(window.innerWidth || 390, document.documentElement.clientWidth || window.innerWidth || 390);
+    const vh = window.innerHeight || document.documentElement.clientHeight || 800;
+    const isMobile = vw <= 860;
     const rect = el.centerStage.getBoundingClientRect();
 
     let availW, availH;
     if (isMobile) {
-      availW = Math.max(260, window.innerWidth - 16);
-      availH = Math.max(280, Math.min(window.innerHeight * 0.62, availW * 1.15));
+      availW = Math.max(230, vw - 14);
+      availH = Math.max(250, Math.min(vh * 0.56, availW * 1.14));
     } else {
-      const wingW = window.innerWidth <= 1120 ? 132 : 162;
-      const gapTotal = window.innerWidth <= 1120 ? 16 : 28;
+      const wingW = vw <= 1120 ? 132 : 162;
+      const gapTotal = vw <= 1120 ? 16 : 28;
       availW = Math.max(340, rect.width - wingW * 2 - gapTotal);
       availH = Math.max(360, rect.height - (app.gameOver ? 82 : 34));
     }
@@ -514,6 +527,7 @@
     ctx.clearRect(0, 0, m.boardW, m.totalH);
 
     const st = currentState();
+    if (!st) return;
     const anim = app.activeAnim;
     const skipTo = anim ? anim.toIdx : -1;
 
@@ -534,6 +548,9 @@
       if (!anim.impactFired && p >= 0.95) {
         anim.impactFired = true;
         ShogiAudio.playMove(anim.audioOpts);
+        if (anim.speechState && anim.speechMove && !anim.isGameOver) {
+          ShogiVoice.speakMove(anim.speechState, anim.speechMove, anim.audioOpts.isCheck);
+        }
         VfxCutin.spawnLandingImpact(anim.ex, anim.ey, anim.audioOpts.isCheck || anim.audioOpts.isCapture);
       }
 
@@ -574,6 +591,7 @@
 
   function renderHands() {
     const st = currentState();
+    if (!st) return;
     const topColor = app.flipped ? 'b' : 'w';
     const botColor = app.flipped ? 'w' : 'b';
     el.komadaiTopLabel.textContent = topColor === 'b' ? '☗ 先手 持駒' : '☖ 後手 持駒';
@@ -608,6 +626,7 @@
 
   function renderPlayerCards() {
     const st = currentState();
+    if (!st) return;
     const topColor = app.flipped ? 'b' : 'w';
     const botColor = app.flipped ? 'w' : 'b';
     const aiTag = app.backendMode === 'local_pwa' ? 'AI · 端末内蔵' : 'AI · ネイティブ最強';
@@ -752,6 +771,10 @@
     }
 
     el.gameStatePill.textContent = app.mode === 'human_ai' ? '対局中' : (app.mode === 'ai_ai' ? 'AI観戦中' : '自由検討中');
+    if (opts.announceStart) {
+      ShogiAudio.playGameStart();
+      ShogiVoice.speakEvent('start');
+    }
     if (app.mode === 'human_ai' && init.turn !== app.humanSide) {
       setTimeout(() => triggerAiMove(), 240);
     } else if (app.mode === 'ai_ai') {
@@ -844,6 +867,7 @@
     const dur = Math.max(165, Math.min(300, Math.round(195 + distCells * 14)));
     const isOpp = app.flipped ? (mover === 'b') : (mover === 'w');
 
+    const isCheckmateNow = (app.legalMovesCache.length === 0 && !app.isBranch);
     app.activeAnim = {
       toIdx: mv.to,
       sx, sy, ex: toPt.x, ey: toPt.y,
@@ -854,6 +878,9 @@
       isPromote,
       isAi,
       impactFired: false,
+      speechState: stBefore,
+      speechMove: mv,
+      isGameOver: isCheckmateNow,
       audioOpts: {
         pieceType: pieceObj.type,
         col: toPt.col,
@@ -866,14 +893,22 @@
     };
 
     // Checkmate detection
-    if (app.legalMovesCache.length === 0 && !app.isBranch) {
+    if (isCheckmateNow) {
       app.gameOver = true;
       app.aiLoopRunning = false;
       const winner = mover === 'b' ? '先手 (☗)' : '後手 (☖)';
       app.gameResultText = `詰み — ${winner}の勝ち`;
       el.gameStatePill.textContent = app.gameResultText;
       VfxCutin.showCutin('詰み', '終局', true, 1400);
-      setTimeout(() => ShogiAudio.playEndgameBell(), 240);
+      setTimeout(() => {
+        if (app.mode === 'human_ai') {
+          if (mover === app.humanSide) { ShogiAudio.playVictory(); ShogiVoice.speakEvent('win'); }
+          else { ShogiAudio.playDefeat(); ShogiVoice.speakEvent('lose'); }
+        } else {
+          ShogiAudio.playEndgameBell();
+          ShogiVoice.speakEvent('checkmate');
+        }
+      }, 260);
       showGameOverBanner(app.gameResultText);
       showToast(app.gameResultText);
     } else if (isCheck) {
@@ -1366,7 +1401,7 @@
   function onHandClick(color, type) {
     if (!canHumanInteract()) return;
     const st = currentState();
-    if (st.turn !== color) return;
+    if (!st || st.turn !== color) return;
     if (app.selectedHand && app.selectedHand.color === color && app.selectedHand.type === type) {
       app.selectedHand = null;
       app.legalTargets = [];
@@ -1374,6 +1409,7 @@
       app.selectedSq = null;
       app.selectedHand = { color, type };
       app.legalTargets = app.legalMovesCache.filter((mv) => mv.drop === type);
+      ShogiAudio.playSelect();
     }
     renderAll();
   }
@@ -1441,6 +1477,7 @@
     if (!hit) return;
 
     const st = currentState();
+    if (!st) return;
     if ((app.selectedSq !== null || app.selectedHand !== null) && tryCompleteMove(hit.idx)) {
       return;
     }
@@ -1451,6 +1488,7 @@
       app.selectedSq = hit.idx;
       app.legalTargets = app.legalMovesCache.filter((mv) => mv.from === hit.idx);
       app.drag = { fromSq: hit.idx, piece: p, startX: hit.x, startY: hit.y, x: hit.x, y: hit.y, active: false };
+      ShogiAudio.playSelect();
       renderAll();
     } else {
       app.selectedSq = null;
@@ -1605,7 +1643,8 @@
       app.gameResultText = `${loser}投了 — あなたの勝ち！`;
       el.gameStatePill.textContent = app.gameResultText;
       VfxCutin.showCutin('投了', '終局', false, 1200);
-      ShogiAudio.playEndgameBell();
+      ShogiAudio.playVictory();
+      ShogiVoice.speakEvent('win');
       showGameOverBanner(app.gameResultText);
       return;
     }
@@ -1615,7 +1654,8 @@
       app.gameResultText = '入玉宣言勝ち';
       el.gameStatePill.textContent = app.gameResultText;
       VfxCutin.showCutin('入玉勝', '宣言', false, 1300);
-      ShogiAudio.playEndgameBell();
+      ShogiAudio.playDefeat();
+      ShogiVoice.speakEvent('lose');
       showGameOverBanner(app.gameResultText);
       return;
     }
@@ -1835,7 +1875,7 @@
       runFullGameReview();
     });
     document.getElementById('btn-postgame-rematch').addEventListener('click', () => {
-      startNewGame({ mode: app.mode, humanSide: app.humanSide, timeConfig: app.timeConfig });
+      startNewGame({ mode: app.mode, humanSide: app.humanSide, timeConfig: app.timeConfig, announceStart: true });
     });
 
     document.getElementById('btn-run-full-review').addEventListener('click', () => runFullGameReview());
@@ -1868,11 +1908,99 @@
       renderAll();
     });
 
-    document.getElementById('btn-sound').addEventListener('click', (e) => {
-      const nv = !ShogiAudio.isEnabled();
-      ShogiAudio.setEnabled(nv);
-      e.target.textContent = nv ? '音:ON' : '音:OFF';
-      e.target.classList.toggle('active', nv);
+    function syncAudioModalUI() {
+      const sfxOn = ShogiAudio.isEnabled();
+      const voiceOn = ShogiVoice.isEnabled();
+      const bgmTrack = ShogiBgm.getTrack();
+      const bgmOn = bgmTrack !== 'off';
+
+      const hdrBtn = document.getElementById('btn-sound');
+      if (hdrBtn) {
+        const anyOn = sfxOn || voiceOn || bgmOn;
+        hdrBtn.textContent = anyOn ? '🔊音響' : '🔇消音';
+        hdrBtn.classList.toggle('active', anyOn);
+      }
+
+      const btnSfx = document.getElementById('btn-toggle-sfx');
+      if (btnSfx) {
+        btnSfx.textContent = sfxOn ? 'ON' : 'OFF';
+        btnSfx.classList.toggle('gold', sfxOn);
+      }
+      const sfxVolPct = Math.round(ShogiAudio.getVolume() * 100);
+      const slSfx = document.getElementById('slider-sfx-vol');
+      const valSfx = document.getElementById('val-sfx-vol');
+      if (slSfx) slSfx.value = String(sfxVolPct);
+      if (valSfx) valSfx.textContent = sfxVolPct + '%';
+
+      const btnVoice = document.getElementById('btn-toggle-voice');
+      if (btnVoice) {
+        btnVoice.textContent = voiceOn ? 'ON' : 'OFF';
+        btnVoice.classList.toggle('gold', voiceOn);
+      }
+
+      document.querySelectorAll('#bgm-track-grid .preset-chip').forEach((c) => {
+        c.classList.toggle('active', c.dataset.track === bgmTrack);
+      });
+      const bgmVolPct = Math.round(ShogiBgm.getVolume() * 100);
+      const slBgm = document.getElementById('slider-bgm-vol');
+      const valBgm = document.getElementById('val-bgm-vol');
+      if (slBgm) slBgm.value = String(bgmVolPct);
+      if (valBgm) valBgm.textContent = bgmVolPct + '%';
+    }
+    syncAudioModalUI();
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      ShogiAudio.unlock();
+      syncAudioModalUI();
+      document.getElementById('modal-audio').classList.add('open');
+    });
+
+    document.getElementById('btn-toggle-sfx').addEventListener('click', () => {
+      ShogiAudio.unlock();
+      ShogiAudio.setEnabled(!ShogiAudio.isEnabled());
+      syncAudioModalUI();
+      if (ShogiAudio.isEnabled()) ShogiAudio.playMove({ pieceType: 'R', isCapture: false });
+    });
+
+    document.getElementById('btn-test-sfx').addEventListener('click', () => {
+      ShogiAudio.unlock();
+      if (!ShogiAudio.isEnabled()) ShogiAudio.setEnabled(true);
+      syncAudioModalUI();
+      ShogiAudio.playMove({ pieceType: 'R', col: 4, row: 4, isCapture: true });
+    });
+
+    document.getElementById('slider-sfx-vol').addEventListener('input', (e) => {
+      ShogiAudio.setVolume(parseInt(e.target.value, 10) / 100);
+      document.getElementById('val-sfx-vol').textContent = e.target.value + '%';
+    });
+
+    document.getElementById('btn-toggle-voice').addEventListener('click', () => {
+      ShogiVoice.unlock();
+      ShogiVoice.setEnabled(!ShogiVoice.isEnabled());
+      syncAudioModalUI();
+      if (ShogiVoice.isEnabled()) ShogiVoice.speak('よみあげ、オン');
+    });
+
+    document.getElementById('btn-test-voice').addEventListener('click', () => {
+      ShogiVoice.unlock();
+      if (!ShogiVoice.isEnabled()) ShogiVoice.setEnabled(true);
+      syncAudioModalUI();
+      ShogiVoice.speak('ななろく、ふ。おうて！');
+    });
+
+    document.getElementById('bgm-track-grid').addEventListener('click', (e) => {
+      const chip = e.target.closest('.preset-chip');
+      if (!chip) return;
+      ShogiAudio.unlock();
+      ShogiBgm.setTrack(chip.dataset.track);
+      syncAudioModalUI();
+      const label = ShogiBgm.TRACKS[chip.dataset.track] ? ShogiBgm.TRACKS[chip.dataset.track].name : chip.dataset.track;
+      showToast(`BGM: ${label}`);
+    });
+
+    document.getElementById('slider-bgm-vol').addEventListener('input', (e) => {
+      ShogiBgm.setVolume(parseInt(e.target.value, 10) / 100);
+      document.getElementById('val-bgm-vol').textContent = e.target.value + '%';
     });
 
     document.getElementById('btn-viz').addEventListener('click', (e) => {
@@ -1923,13 +2051,15 @@
 
     document.getElementById('btn-start-newgame').addEventListener('click', () => {
       document.getElementById('modal-newgame').classList.remove('open');
+      ShogiAudio.unlock();
       startNewGame({
         mode: document.getElementById('ng-mode').value,
         humanSide: document.getElementById('ng-side').value,
         senteEngine: document.getElementById('ng-sente-engine').value,
         goteEngine: document.getElementById('ng-gote-engine').value,
         timeConfig: readTimeConfigFromModal(),
-        sfen: document.getElementById('ng-sfen').value
+        sfen: document.getElementById('ng-sfen').value,
+        announceStart: true
       });
     });
 
@@ -1983,7 +2113,8 @@
       app.gameResultText = '投了により終局';
       el.gameStatePill.textContent = app.gameResultText;
       VfxCutin.showCutin('投了', '終局', false, 1100);
-      ShogiAudio.playEndgameBell();
+      ShogiAudio.playDefeat();
+      ShogiVoice.speakEvent('resign');
       showGameOverBanner(app.gameResultText);
     });
 
@@ -2153,10 +2284,14 @@
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   }
 
+  // Initialize game state & board layout FIRST so synchronous local PWA worker callbacks never see empty state!
+  resizeAll();
+  startNewGame({ mode: 'human_ai', humanSide: 'b', presetId: 'human_free_ai5' });
+
   EngineClient.connect(onServerMessage, (connected, mode) => {
     app.backendMode = mode || (connected ? 'native' : 'connecting');
     if (app.backendMode === 'native') {
-      el.connBadge.textContent = 'PC最強エンジン接続済';
+      el.connBadge.textContent = 'PC最強AI接続済';
       el.connBadge.style.color = '#7CE8B9';
       EngineClient.send({ type: 'engine:init', engineId: 'neon-shogi' });
     } else if (app.backendMode === 'local_pwa') {
@@ -2168,7 +2303,4 @@
     }
     renderPlayerCards();
   });
-
-  resizeAll();
-  startNewGame({ mode: 'human_ai', humanSide: 'b', presetId: 'human_free_ai5' });
 })();

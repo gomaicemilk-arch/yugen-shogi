@@ -49,7 +49,7 @@ window.BoardRenderer = (function () {
     // boardW = 9.760 * cellW, totalH = (9 * 1.085 + 2 * 0.42 + 0.36 + 0.06) * cellW = 11.025 * cellW
     const cwFromW = availW / 9.76;
     const cwFromH = availH / 11.03;
-    const cellW = Math.max(30, Math.min(116, Math.floor(Math.min(cwFromW, cwFromH))));
+    const cellW = Math.max(24, Math.min(116, Math.floor(Math.min(cwFromW, cwFromH))));
     const cellH = cellW * 1.085;
     const padX = 0.380 * cellW;
     const padY = 0.420 * cellW;

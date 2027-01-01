@@ -5,7 +5,7 @@
  * Supports intensity modes: 'full' (雅), 'subtle' (控えめ), 'off' (OFF).
  */
 window.VfxCutin = (function () {
-  let fxMode = 'full'; // 'full' | 'subtle' | 'off'
+  let fxMode = 'off'; // Default OFF per user preference (no flashy cut-ins)
   const particles = [];
   const ripples = [];
   let rafId = null;

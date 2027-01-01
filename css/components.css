@@ -976,16 +976,17 @@ input[type="range"] {
 
 .modal-card {
   width: min(560px, 94vw);
-  max-height: 88vh;
+  max-height: calc(100dvh - 28px);
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   background: var(--bg-urushi-panel);
   border: 1px solid var(--gold-primary);
   border-radius: var(--radius-lg);
   box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85);
-  padding: 18px 20px;
+  padding: 16px 18px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .modal-card.modal-wide {
@@ -1171,4 +1172,56 @@ input[type="range"] {
   gap: 8px;
   padding-top: 8px;
   border-top: 1px solid rgba(201, 162, 75, 0.16);
+  position: sticky;
+  bottom: -16px;
+  background: var(--bg-urushi-panel);
+  padding-bottom: 4px;
+}
+
+/* === Audio, Voice & BGM Settings Modal === */
+.audio-setting-group {
+  background: rgba(9, 8, 7, 0.52);
+  border: 1px solid rgba(201, 162, 75, 0.25);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.audio-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.audio-row-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.audio-row-info b {
+  font-size: 12.5px;
+  color: var(--gold-bright);
+}
+
+.audio-row-info small {
+  font-size: 10.5px;
+  color: var(--washi-muted);
+}
+
+.audio-row-ctrl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.bgm-track-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 7px;
 }

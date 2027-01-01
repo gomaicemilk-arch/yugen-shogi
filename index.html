@@ -44,7 +44,7 @@
         </div>
         <button class="icon-btn" id="btn-flip" title="盤面反転 (F)">反転</button>
         <button class="icon-btn" id="btn-letter-mode" title="二文字/一文字切替">二字駒</button>
-        <button class="icon-btn active" id="btn-sound" title="駒音ミュート">音:ON</button>
+        <button class="icon-btn active" id="btn-sound" title="効果音・BGM・読み上げ設定">音響</button>
         <button class="icon-btn" id="btn-open-usi" title="USIエンジン設定・外部AI登録">USI設定</button>
         <button class="urushi-btn gold" id="btn-newgame">新規対局</button>
       </div>
@@ -126,7 +126,7 @@
               <div class="strip-toggles">
                 <button class="mini-toggle active" id="btn-viz" title="AI思考矢印の表示切替 (A)">矢印:ON</button>
                 <button class="mini-toggle" id="btn-aura-cycle" title="玉の危険度・利きオーラ切替">オーラ:玉</button>
-                <button class="mini-toggle active" id="btn-fx" title="カットイン演出切替">演出:雅</button>
+                <button class="mini-toggle" id="btn-fx" title="カットイン演出切替">演出:OFF</button>
               </div>
             </div>
           </div>
@@ -543,8 +543,87 @@
     </div>
   </div>
 
+  <!-- Audio, Voice & BGM Settings Modal -->
+  <div class="modal-backdrop" id="modal-audio">
+    <div class="modal-card">
+      <div class="modal-title">
+        <span>音響・読み上げ・BGM 設定</span>
+        <button class="icon-btn" data-close="modal-audio">✕</button>
+      </div>
+
+      <div class="audio-setting-group">
+        <div class="audio-row">
+          <div class="audio-row-info">
+            <b>効果音（将棋ウォーズ・棋桜風 パシッ！駒音＆SE）</b>
+            <small>通常・駒取り・成り・打ち込み・王手・開始・勝敗・秒読み</small>
+          </div>
+          <div class="audio-row-ctrl">
+            <button type="button" class="mini-link-btn" id="btn-test-sfx">試し打ち</button>
+            <button type="button" class="urushi-btn gold" id="btn-toggle-sfx">ON</button>
+          </div>
+        </div>
+        <div class="slider-row">
+          <span>効果音 音量</span>
+          <input type="range" id="slider-sfx-vol" min="0" max="100" step="5" value="85" />
+          <span class="tabular" id="val-sfx-vol">85%</span>
+        </div>
+      </div>
+
+      <div class="audio-setting-group">
+        <div class="audio-row">
+          <div class="audio-row-info">
+            <b>音声読み上げ（日本語）</b>
+            <small>棋譜（「ななろく ふ」）・「王手！」・秒読みカウント</small>
+          </div>
+          <div class="audio-row-ctrl">
+            <button type="button" class="mini-link-btn" id="btn-test-voice">試し読み</button>
+            <button type="button" class="urushi-btn gold" id="btn-toggle-voice">ON</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="audio-setting-group">
+        <div class="audio-row">
+          <div class="audio-row-info">
+            <b>BGM（完全オリジナル内蔵シンセ・オフライン対応）</b>
+            <small>対局しながら好きな曲にいつでも切り替えられます</small>
+          </div>
+        </div>
+        <div class="bgm-track-grid" id="bgm-track-grid">
+          <button type="button" class="preset-chip active" data-track="korobeiniki">
+            <b>コロブチカ和風</b>
+            <small>テトリス定番曲・三味線アレンジ</small>
+          </button>
+          <button type="button" class="preset-chip" data-track="yugen">
+            <b>幽玄・月下</b>
+            <small>オリジナル琴＆尺八の静謐な和曲</small>
+          </button>
+          <button type="button" class="preset-chip" data-track="kessen">
+            <b>決戦・焔</b>
+            <small>オリジナル三味線＆和太鼓の激闘曲</small>
+          </button>
+          <button type="button" class="preset-chip" data-track="off">
+            <b>BGM OFF</b>
+            <small>駒音と読み上げだけで静かに集中</small>
+          </button>
+        </div>
+        <div class="slider-row" style="margin-top:4px;">
+          <span>BGM 音量</span>
+          <input type="range" id="slider-bgm-vol" min="0" max="100" step="5" value="28" />
+          <span class="tabular" id="val-bgm-vol">28%</span>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="urushi-btn gold" data-close="modal-audio">閉じる</button>
+      </div>
+    </div>
+  </div>
+
   <script src="js/shogiRules.js"></script>
   <script src="js/audio/shogiAudio.js"></script>
+  <script src="js/audio/shogiVoice.js"></script>
+  <script src="js/audio/shogiBgm.js"></script>
   <script src="js/renderer/boardCanvas.js"></script>
   <script src="js/renderer/pieceAtlas.js"></script>
   <script src="js/renderer/aiOverlay.js"></script>
