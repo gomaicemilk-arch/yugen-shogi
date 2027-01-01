@@ -5,7 +5,7 @@
  * Caches all UI assets + built-in original JS Shogi AI Worker so smartphone users
  * can play & run post-game AI reviews completely offline (e.g. while traveling!).
  */
-const CACHE_NAME = 'neonshogi-yugen-v4';
+const CACHE_NAME = 'neonshogi-yugen-v5';
 const PRECACHE_URLS = [
   './',
   './index.html',

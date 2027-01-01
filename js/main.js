@@ -407,6 +407,31 @@
   }
 
   // === Layout & Responsive Board Sizing ===
+  function isMobileViewport() {
+    const vw = Math.min(window.innerWidth || 390, document.documentElement.clientWidth || window.innerWidth || 390);
+    return vw <= 860;
+  }
+
+  function openMobilePanel(tabName) {
+    if (tabName) switchSideTab(tabName);
+    if (isMobileViewport() && el.workspace) {
+      el.workspace.classList.add('mobile-panel-open');
+      setTimeout(() => {
+        resizeAll();
+        if (app.activeSideTab === 'review') {
+          EvalGraph.draw(el.evalGraphCanvas, app.evals, app.viewPly, app.review.perPly);
+        }
+      }, 40);
+    }
+  }
+
+  function closeMobilePanel() {
+    if (el.workspace && el.workspace.classList.contains('mobile-panel-open')) {
+      el.workspace.classList.remove('mobile-panel-open');
+      setTimeout(() => resizeAll(), 40);
+    }
+  }
+
   function resizeAll() {
     if (!el.centerStage) return;
     const vw = Math.min(window.innerWidth || 390, document.documentElement.clientWidth || window.innerWidth || 390);
@@ -416,8 +441,16 @@
 
     let availW, availH;
     if (isMobile) {
+      const panelOpen = el.workspace && el.workspace.classList.contains('mobile-panel-open');
       availW = Math.max(230, vw - 14);
-      availH = Math.max(250, Math.min(vh * 0.56, availW * 1.14));
+      if (panelOpen) {
+        // Split mode when viewing Kifu / Post-game Review: keep compact board visible above panel
+        availH = Math.max(230, Math.min(vh * 0.43, availW * 1.14));
+      } else {
+        // Locked 1-screen play mode: fit header + top/bottom cards + board + status + mobile dock cleanly!
+        const reservedH = app.gameOver ? 308 : 262;
+        availH = Math.max(240, Math.min(vh - reservedH, availW * 1.14));
+      }
     } else {
       const wingW = vw <= 1120 ? 132 : 162;
       const gapTotal = vw <= 1120 ? 16 : 28;
@@ -703,8 +736,17 @@
       const rv = app.review.perPly[i + 1] || null;
       addRow(i + 1, m.ja || m.usi, m.timeSec ? `${m.timeSec}s` : '', rv);
     }
+    // Scroll ONLY inside the kifu list container itself (never scroll ancestor viewport on mobile!)
     const cur = el.kifuList.querySelector('.current');
-    if (cur) cur.scrollIntoView({ block: 'nearest' });
+    if (cur && el.kifuList.offsetParent !== null) {
+      const listRect = el.kifuList.getBoundingClientRect();
+      const curRect = cur.getBoundingClientRect();
+      if (curRect.top < listRect.top) {
+        el.kifuList.scrollTop -= (listRect.top - curRect.top);
+      } else if (curRect.bottom > listRect.bottom) {
+        el.kifuList.scrollTop += (curRect.bottom - listRect.bottom);
+      }
+    }
   }
 
   // === Game Start & Move Execution ===
@@ -713,6 +755,7 @@
     stopAllEngines();
     cancelActiveAnim();
     hideGameOverBanner();
+    closeMobilePanel();
     el.promoPopover.classList.add('hidden');
     app.pendingPromo = null;
 
@@ -1871,6 +1914,7 @@
     document.getElementById('btn-open-review-from-ana').addEventListener('click', () => switchSideTab('review'));
 
     document.getElementById('btn-postgame-review').addEventListener('click', () => {
+      openMobilePanel('review');
       switchSideTab('review');
       runFullGameReview();
     });
@@ -2062,6 +2106,44 @@
         announceStart: true
       });
     });
+
+    const mBtnUndo = document.getElementById('m-btn-undo');
+    if (mBtnUndo) mBtnUndo.addEventListener('click', () => document.getElementById('btn-undo').click());
+
+    const mBtnHint = document.getElementById('m-btn-hint');
+    if (mBtnHint) {
+      mBtnHint.addEventListener('click', () => {
+        if (app.aiThinking || app.analyzing || app.review.running) return;
+        app.vizEnabled = true;
+        document.getElementById('btn-viz').classList.add('active');
+        document.getElementById('btn-viz').textContent = '矢印:ON';
+        analyzeCurrentPositionOnce(1200);
+        showToast('AIのおすすめ手を盤面の矢印で表示します...');
+      });
+    }
+
+    const mBtnResign = document.getElementById('m-btn-resign');
+    if (mBtnResign) {
+      mBtnResign.addEventListener('click', () => {
+        document.getElementById('btn-resign').click();
+        mBtnResign.textContent = app.resignArmed ? '本当に投了？' : '投了';
+        if (app.resignArmed) {
+          setTimeout(() => { if (!app.resignArmed) mBtnResign.textContent = '投了'; }, 3100);
+        }
+      });
+    }
+
+    const mBtnKifu = document.getElementById('m-btn-kifu');
+    if (mBtnKifu) {
+      mBtnKifu.addEventListener('click', () => {
+        openMobilePanel(app.gameOver ? 'review' : 'kifu');
+      });
+    }
+
+    const btnMobileClose = document.getElementById('btn-mobile-close-panel');
+    if (btnMobileClose) {
+      btnMobileClose.addEventListener('click', () => closeMobilePanel());
+    }
 
     // Human controls
     document.getElementById('btn-undo').addEventListener('click', () => {

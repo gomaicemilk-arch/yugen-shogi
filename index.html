@@ -154,9 +154,17 @@
             </div>
           </div>
         </div>
+
+        <!-- Smartphone Fixed Bottom Action Bar (Board-Only Single-Screen Mode) -->
+        <nav class="mobile-dock" id="mobile-dock" aria-label="対局操作">
+          <button type="button" class="mobile-dock-btn" id="m-btn-undo">待った</button>
+          <button type="button" class="mobile-dock-btn" id="m-btn-hint">ヒント</button>
+          <button type="button" class="mobile-dock-btn danger" id="m-btn-resign">投了</button>
+          <button type="button" class="mobile-dock-btn gold" id="m-btn-kifu">棋譜・感想戦</button>
+        </nav>
       </section>
 
-      <!-- Right Side Panel: Compact Kifu + Action Buttons (expands smoothly for AI Review / Analysis!) -->
+      <!-- Right Side Panel: Compact Kifu + Action Buttons (On mobile: hidden during play, opens on demand or post-game!) -->
       <aside class="side-panel" id="side-panel">
         <!-- Top Switch Tabs -->
         <div class="side-panel-header">
@@ -165,6 +173,7 @@
             <button class="side-tab" data-panel="review">✨ AI感想戦・解析</button>
             <button class="side-tab" data-panel="usi">USI</button>
           </div>
+          <button type="button" class="mobile-close-panel-btn" id="btn-mobile-close-panel">✕ 盤面へ戻る</button>
         </div>
 
         <!-- TAB 1: Clean Move History & Essential Controls (2nd-image inspired) -->
